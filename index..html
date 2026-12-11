@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bee Swarm Simulator Save Editor</title>
+<style>
+:root {
+    --bg: #0f1015;
+    --panel: #181a20;
+    --panel-alt: #1f222a;
+    --border: #2c303c;
+    --text: #f4f4f6;
+    --muted: #9ca3af;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --gifted: #fde047;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --mythic: #a855f7;
+    --event: #ec4899;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at top, #181b24 0%, var(--bg) 65%);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    background: linear-gradient(135deg, #1f222c 0%, #161820 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: var(--accent);
+    font-size: 24px;
+    margin: 0 0 6px;
+    letter-spacing: -0.3px;
+}
+
+p {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 0;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.section-title {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+textarea {
+    width: 100%;
+    background: #101216;
+    color: #e4e4e7;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    resize: vertical;
+    transition: border-color 0.15s;
+}
+
+textarea:focus, input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+input, select {
+    background: #101216;
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+input[type="text"], input[type="number"] {
+    flex: 1;
+    min-width: 140px;
+}
+
+button {
+    background: var(--accent);
+    color: #121214;
+    font-weight: 700;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+}
+
+button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+button.secondary {
+    background: #2c303c;
+    color: #f4f4f6;
+}
+
+button.secondary:hover {
+    background: #3a3f4e;
+}
+
+button.quick {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+
+button.quick:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #252934;
+}
+
+button.preset-red {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+}
+button.preset-red:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fff;
+}
+
+button.preset-blue {
+    background: rgba(59, 130, 246, 0.14);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.45);
+}
+button.preset-blue:hover {
+    background: rgba(59, 130, 246, 0.25);
+    color: #fff;
+}
+
+button.preset-white {
+    background: rgba(244, 244, 246, 0.12);
+    color: #f4f4f6;
+    border: 1px solid rgba(244, 244, 246, 0.4);
+}
+button.preset-white:hover {
+    background: rgba(244, 244, 246, 0.22);
+    color: #fff;
+}
+
+button.danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+button.danger:hover {
+    background: rgba(239, 68, 68, 0.25);
+}
+
+.status {
+    display: none;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.status.ok {
+    display: block;
+    color: #34d399;
+    background: rgba(16,185,129,.12);
+    border: 1px solid rgba(16,185,129,.35);
+}
+
+.status.err {
+    display: block;
+    color: #f87171;
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.35);
+}
+
+/* SSA BUILDER BOX */
+.ssa-box {
+    background: #12141a;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+/* HIVE GRID STYLES */
+.hive-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: #101216;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    overflow-x: auto;
+}
+
+.hive-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 9px;
+}
+
+.hive-row:nth-child(odd) {
+    transform: translateX(10px);
+}
+.hive-row:nth-child(even) {
+    transform: translateX(-6px);
+}
+
+.bee-slot {
+    background: #1b1e26;
+    border: 2px solid #2e3340;
+    border-radius: 9px;
+    padding: 9px 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+}
+
+.bee-slot:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+.bee-slot.gifted {
+    border-color: var(--gifted);
+    background: linear-gradient(145deg, #282518 0%, #1a1c24 100%);
+    box-shadow: inset 0 0 10px rgba(253, 224, 71, 0.14);
+}
+
+.bee-slot.selected {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+.bee-slot.empty {
+    opacity: 0.45;
+    border-style: dashed;
+}
+
+.bee-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.bee-level {
+    background: #2e3340;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.bee-slot.gifted .bee-level {
+    background: var(--gifted);
+    color: #121214;
+}
+
+.bee-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    text-transform: capitalize;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bee-bond {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* SLOT INSPECTOR */
+.inspector {
+    display: none;
+    background: #12141a;
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    padding: 12px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.inspector.active {
+    display: flex;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 130px;
+}
+
+.field-group span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.checkbox-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 35px;
+    padding: 0 10px;
+    background: #101216;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.bulk-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: #12141a;
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+}
+
+@media(max-width: 780px) {
+    .hive-row:nth-child(odd),
+    .hive-row:nth-child(even) {
+        transform: none;
+    }
+}
+/* Refined application design */
+:root{--bg:#090e18;--panel:#111b2b;--panel-alt:#18263a;--border:#2a3b50;--text:#f4f7ff;--muted:#a6b7ca;--accent:#ffc857;--accent-hover:#ffda82}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 80% -10%,#253b57 0%,transparent 48%),#090e18;padding:28px 20px 60px;display:block;line-height:1.5}
+.container{max-width:1440px;margin:auto;gap:22px}
+header{border-radius:22px;padding:30px 34px;background:linear-gradient(115deg,#1c3048,#101b2c 65%);box-shadow:0 20px 60px #0004;position:relative;overflow:hidden}
+header:after{content:'✦';position:absolute;right:42px;top:-42px;font-size:180px;color:#ffc85712;pointer-events:none}
+h1{font-size:clamp(25px,3vw,38px);letter-spacing:-1.2px;color:#fff}header p{font-size:14px;max-width:680px;line-height:1.7}
+.card{border-radius:18px;padding:24px 26px;gap:18px;background:linear-gradient(155deg,#142135,#101a2a);box-shadow:0 12px 35px #0002}
+.card-header{padding-bottom:16px}.card-title{font-size:18px;letter-spacing:-.3px}
+.section-title{font-size:11px;letter-spacing:1.4px;color:#ffcf73;margin-top:8px}
+button{border-radius:10px;padding:11px 16px;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;min-height:40px}
+button:hover{box-shadow:0 5px 15px #0003}button:active{transform:translateY(0) scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.bee-slot:focus-visible{outline:2px solid #ffd16b;outline-offset:3px}
+input,select,textarea{background:#0b1422;border:1px solid #34465d;border-radius:10px;color:#f3f6fb;padding:11px 13px}
+textarea{line-height:1.65;min-height:95px}#jsonEditor{min-height:330px}
+.row{gap:10px}.row button,.bulk-bar button{flex-shrink:0}.bulk-bar,.ssa-box,.inspector{background:#0d1929;border-color:#2b3c52;border-radius:13px;padding:16px;gap:12px}
+.hive-wrapper{background:#0a1423;border-radius:15px;padding:22px;gap:10px}
+.hive-row{grid-template-columns:repeat(5,minmax(125px,1fr));gap:10px}.hive-row:nth-child(odd),.hive-row:nth-child(even){transform:none}
+.bee-slot{min-height:92px;border-radius:12px;padding:12px;background:linear-gradient(155deg,#1b2a40,#142137);border-color:#344861;box-shadow:0 3px 10px #0002}
+.bee-slot:hover{box-shadow:0 8px 22px #0005}.bee-slot.gifted{background:linear-gradient(145deg,#3a3020,#1b2738);border-color:#dfb84f}
+.bee-slot.selected{outline-color:#66d8ff}.bee-name{font-size:14px}.bee-top{font-size:12px}.bee-bond{font-size:11px}
+.status{position:sticky;top:10px;z-index:10;box-shadow:0 8px 24px #0004}.field-group span{font-size:12px}
+#searchInput{flex:1;min-width:180px}
+@media(min-width:1100px){.container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header,#statusBox{grid-column:1/-1}.card:has(#hiveContainer){grid-column:1/-1;grid-row:3}.card:has(#encodedInput){grid-column:1}.card:has(#btnGearRed){grid-column:2}.card:has(#jsonEditor){grid-column:1}.card:has(#encodedOutput){grid-column:2}}
+@media(max-width:720px){body{padding:12px 10px 35px}.container{gap:12px}header{padding:24px 18px;border-radius:16px}.card{padding:18px 14px;border-radius:14px}.hive-wrapper{padding:10px}.hive-row{grid-template-columns:repeat(5,minmax(100px,1fr));gap:6px}.bee-slot{padding:8px;min-height:82px}.bee-name{font-size:12px}.bulk-bar button{white-space:normal}.row button{flex-grow:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Hexagonal honeycomb hive cells */
+.hive-visibility-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;background:#0d1929;border:1px solid var(--border);border-radius:13px}
+.hive-visibility-label{font-size:14px;font-weight:750;color:#f7d586}.hive-visibility-label small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+#toggleHiveSlots{background:#24364b;border:1px solid #4b607b;color:#fff;min-width:150px}
+#toggleHiveSlots:hover{background:#304760}
+#hiveContainer[hidden]{display:none!important}
+.hive-wrapper{align-items:center;gap:0;padding:22px 14px 28px;overflow-x:auto;min-width:0}
+.hive-row{display:grid;grid-template-columns:repeat(5,minmax(112px,155px));gap:4px;width:max-content;max-width:none;margin-top:-16px;transform:none!important}
+.hive-row:first-child{margin-top:0}
+.hive-row:nth-child(even){transform:translateX(58px)!important}
+.bee-slot,.bee-slot.gifted,.bee-slot.empty{clip-path:polygon(50% 0%,96% 23%,96% 77%,50% 100%,4% 77%,4% 23%);border:0;border-radius:0;min-height:128px;padding:25px 16px 24px;align-items:center;justify-content:center;text-align:center;gap:5px;background:linear-gradient(150deg,#354b66 0%,#203148 54%,#142235 100%);box-shadow:none;transition:filter .15s,transform .15s;position:relative}
+.bee-slot:before{content:'';position:absolute;inset:4px;clip-path:polygon(50% 0%,96% 23%,96% 77%,50% 100%,4% 77%,4% 23%);background:linear-gradient(160deg,#1c3048,#101d2f);z-index:-1;pointer-events:none}
+.bee-slot:hover{transform:translateY(-3px);filter:brightness(1.25)}
+.bee-slot.gifted{background:linear-gradient(145deg,#ffe08b,#a97825)}
+.bee-slot.gifted:before{background:linear-gradient(160deg,#493b24,#1b2533)}
+.bee-slot.selected{outline:0;background:linear-gradient(150deg,#8ce5ff,#239bc7);filter:drop-shadow(0 0 6px #38bdf8)}
+.bee-slot.empty{opacity:.64;background:#45556b}.bee-slot.empty:before{background:#152234}
+.bee-slot .bee-top{width:100%;justify-content:center;gap:6px;font-size:10px;flex-wrap:wrap}
+.bee-slot .bee-name{font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;max-width:100%}
+.bee-slot .bee-bond{font-size:10px;line-height:1.3}
+@media(max-width:720px){.hive-wrapper{align-items:flex-start;padding:24px 12px}.hive-row{grid-template-columns:repeat(5,112px);gap:2px;margin-top:-12px}.hive-row:nth-child(even){transform:translateX(42px)!important}.bee-slot,.bee-slot.gifted,.bee-slot.empty{min-height:115px;padding:23px 11px}.bee-slot .bee-name{font-size:11px}}
+
+/* Tightly packed, horizontally centered honeycomb */
+#hiveContainer.hive-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-x:auto;overflow-y:visible;padding:24px 12px 32px;gap:0}
+#hiveContainer .hive-row{display:grid;grid-template-columns:repeat(5,124px);gap:0;width:620px;max-width:none;flex:0 0 auto;margin-top:-27px;transform:none!important;position:relative}
+#hiveContainer .hive-row:first-child{margin-top:0}
+#hiveContainer .hive-row:nth-child(even){transform:translateX(62px)!important}
+#hiveContainer .bee-slot{height:143px;min-height:143px;box-sizing:border-box;padding:28px 13px 27px}
+#hiveContainer .bee-slot:before{inset:2px}
+@media(max-width:800px){#hiveContainer.hive-wrapper{align-items:flex-start}#hiveContainer .hive-row{grid-template-columns:repeat(5,108px);width:540px;margin-top:-23px}#hiveContainer .hive-row:nth-child(even){transform:translateX(54px)!important}#hiveContainer .bee-slot{height:125px;min-height:125px;padding:25px 9px}}
+
+@media(min-width:801px){#hiveContainer .hive-row{left:-31px}}
+@media(max-width:800px){#hiveContainer .hive-row{left:0}}
+
+.json-toggle-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#101c2d;border:1px solid var(--border);border-radius:15px;padding:17px 21px}
+.json-toggle-toolbar strong{display:block;font-size:15px;color:#f6d589}.json-toggle-toolbar small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+#advancedJsonCard[hidden]{display:none!important}
+#toggleJsonEditor{min-width:185px}
+/* Advanced editor toggle without a separate panel */
+.json-toggle-toolbar{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;justify-content:flex-end}
+#toggleJsonEditor{min-width:0}
+/* Place the advanced option directly beneath the re-encoded output */
+@media(min-width:1100px){.json-toggle-toolbar{grid-column:2;grid-row:auto;justify-content:flex-end;margin-top:-12px}#advancedJsonCard:not([hidden]){grid-column:1/-1}}
+@media(max-width:1099px){.json-toggle-toolbar{justify-content:flex-end;margin-top:-8px}}
+/* Clearer action hierarchy and balanced cards */
+.card-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.output-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.output-actions #btnEncode{background:linear-gradient(120deg,#f6c451,#eaa92d);color:#1d1a10;font-weight:800;border:1px solid #ffd77e}
+.output-actions #btnEncode:hover{background:#ffdb80}
+.output-actions #btnCopy{border:1px solid #50637d}
+.card{min-width:0}
+.card-title{font-size:clamp(16px,1.6vw,20px)}
+@media(max-width:600px){.output-actions{width:100%;justify-content:stretch}.output-actions button{flex:1;white-space:normal}.card-header{align-items:flex-start}}
+
+/* Keep input and re-encode stacked in the left column */
+.container{display:flex!important;flex-direction:column!important;gap:18px;max-width:1440px}
+.top-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.save-column,.cheats-column{display:flex;flex-direction:column;gap:16px;min-width:0}
+.top-workspace .card,.top-workspace .json-toggle-toolbar{grid-column:auto!important;grid-row:auto!important;box-sizing:border-box;width:100%}
+.top-workspace .json-toggle-toolbar{margin-top:-5px;justify-content:flex-end}
+.top-workspace #advancedJsonCard[hidden]{display:none!important}
+.top-workspace #advancedJsonCard:not([hidden]){display:block}
+.container>.card:has(#hiveContainer){grid-column:auto!important;grid-row:auto!important}
+@media(max-width:900px){.top-workspace{grid-template-columns:1fr}.save-column,.cheats-column{gap:14px}}
+
+/* Compact, independently collapsible cheat categories */
+.top-workspace{align-items:stretch}
+.cheats-column{min-height:0}
+.cheats-column>.card{height:100%;display:flex;flex-direction:column;gap:10px}
+.cheat-accordion{border:1px solid #334761;background:#0d192a;border-radius:12px;overflow:hidden}
+.cheat-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:15px 17px;color:#f6d485;font-weight:750;font-size:13px;user-select:none}
+.cheat-accordion>summary::-webkit-details-marker{display:none}
+.cheat-accordion>summary:after{content:'+';font-size:22px;font-weight:400;line-height:1;color:#d1def0}
+.cheat-accordion[open]>summary:after{content:'−'}
+.cheat-accordion[open]>summary{background:#1a2c42;border-bottom:1px solid #334761}
+.cheat-accordion>summary:hover{background:#20344b}
+.cheat-accordion>summary:focus-visible{outline:2px solid #ffc857;outline-offset:-3px}
+.cheat-accordion-body{padding:16px}
+.cheat-accordion-body>.row{margin:0;display:flex;flex-wrap:wrap;gap:9px}
+.cheat-accordion-body>.ssa-box{margin:0}
+.cheat-accordion-body button{max-width:100%}
+@media(max-width:900px){.cheats-column>.card{height:auto}}
+
+.amulet-presets{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.amulet-presets button{min-width:0;white-space:normal;padding:12px 8px;font-weight:750}
+.amulet-note{font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+@media(max-width:520px){.amulet-presets{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div>
+<h1>Bee Swarm Simulator Save Editor</h1>
+<p>Decode saves, load Meta Red/Blue/White hives &amp; gear loadouts, customize your SSA &amp; 50 bees, and re-encode.</p>
+</div>
+</header>
+<div class="top-workspace"><div class="save-column"><div class="card">
+<div class="card-header">
+<span class="card-title">Encrypted Save String</span>
+<div class="row">
+<button id="btnDecode">Decode Save</button>
+<button class="secondary" id="btnClear">Clear</button>
+</div>
+</div>
+<textarea id="encodedInput" placeholder="Paste your encrypted save string here..." rows="3"></textarea>
+</div><div class="card">
+<div class="card-header">
+<span class="card-title">Re-Encoded Save String</span>
+<div class="row output-actions">
+<button id="btnEncode">Validate &amp; Re-Encode</button>
+<button class="secondary" id="btnCopy">Copy</button>
+</div>
+</div>
+<textarea id="encodedOutput" placeholder="Your encoded save appears here..." readonly="" rows="3"></textarea>
+</div><div class="json-toggle-toolbar">
+<button aria-controls="advancedJsonCard" aria-expanded="false" class="secondary" id="toggleJsonEditor" type="button">Show Advanced Editor</button>
+</div><div class="card" hidden="" id="advancedJsonCard">
+<div class="card-header">
+<span class="card-title">Decoded JSON Editor</span>
+</div>
+<div class="row">
+<input id="searchInput" placeholder="Find key (honey, ticket, spicy, amulet...)" type="text"/>
+<button class="secondary" id="btnFind">Find Next</button>
+<button class="secondary" id="btnFormat">Pretty Format</button>
+</div>
+<textarea id="jsonEditor" placeholder="Decoded JSON appears here (or paste decoded JSON directly)..." rows="13"></textarea>
+</div></div><div class="cheats-column"><div class="card">
+<div class="card-header">
+<span class="card-title">Cheats, Gear Loadouts &amp; SSA Builder</span>
+</div>
+<details class="cheat-accordion"><summary><span class="cheat-accordion-title">Endgame Gear Loadouts (Auto-Unlocks All Gear)</span></summary><div class="cheat-accordion-body"><div class="row">
+<button class="preset-red" id="btnGearRed">Red Loadout (Dark Scythe + Demon Mask)</button>
+<button class="preset-blue" id="btnGearBlue">Blue Loadout (Tide Popper + Diamond Mask)</button>
+<button class="preset-white" id="btnGearWhite">White Loadout (Gummyballer + Gummy Mask)</button>
+</div></div></details>
+<details class="cheat-accordion"><summary><span class="cheat-accordion-title">Currency, Items &amp; Inventory</span></summary><div class="cheat-accordion-body"><div class="row">
+<button class="quick" id="btnMaxCurrency">Infinite Honey &amp; Tickets</button>
+<button class="quick" id="btnMaxItems">999,999x Existing Items</button>
+<button class="quick" id="btnUnlockAllItems">Unlock &amp; Add All Items (999x)</button>
+<button class="quick" id="btnMaxDrives">Max Robo Drives (999 Each)</button>
+</div></div></details>
+<details class="cheat-accordion"><summary><span class="cheat-accordion-title">Progression &amp; Buffs</span></summary><div class="cheat-accordion-body"><div class="row">
+<button class="quick" id="btnUnlockAllBees">Discover All Bees &amp; Gifteds</button>
+<button class="quick" id="btnCompleteQuests">Complete All Active Quests</button>
+<button class="quick" id="btnMaxPermanentBuffs">Max Tabby Love &amp; Polar Power (1000)</button>
+<button class="quick" id="btnGodBuffs">1-Hour Max Field Buffs &amp; 100x Balloon</button>
+<button class="quick" id="btnResetCooldowns">Reset All Cooldowns</button>
+<button class="quick" id="btnUnlockBeesmas">Unlock All Beesmas Machines</button>
+</div></div></details>
+<details class="cheat-accordion"><summary><span class="cheat-accordion-title">Custom Supreme Star Amulet (SSA) Passive Picker</span></summary><div class="cheat-accordion-body"><div class="ssa-box">
+<span style="font-size:12.5px; font-weight:700; color:var(--accent);">Passive 1:</span>
+<select id="ssaPassive1">
+<option value="scorchingStarPassive">Scorching Star (Red)</option>
+<option value="popStarPassive">Pop Star (Blue)</option>
+<option value="gummyStarPassive">Gummy Star (White)</option>
+<option value="starSawPassive">Star Saw</option>
+<option value="guidingStarPassive">Guiding Star</option>
+<option value="starShowerPassive">Star Shower</option>
+</select>
+<span style="font-size:12.5px; font-weight:700; color:var(--accent);">Passive 2:</span>
+<select id="ssaPassive2">
+<option value="starSawPassive">Star Saw (Red / White)</option>
+<option value="starShowerPassive">Star Shower (Blue)</option>
+<option value="guidingStarPassive">Guiding Star</option>
+<option value="gummyStarPassive">Gummy Star</option>
+<option value="popStarPassive">Pop Star</option>
+<option value="scorchingStarPassive">Scorching Star</option>
+</select>
+<button id="btnApplyCustomSSA">Equip God-Roll Double Passive SSA</button>
+</div></div></details>
+<details class="cheat-accordion"><summary><span class="cheat-accordion-title">Hive Meta Amulet Presets</span></summary><div class="cheat-accordion-body"><div class="row amulet-presets"><button class="preset-red" id="btnAmuletRed" type="button">Max Red Amulets</button><button class="preset-blue" id="btnAmuletBlue" type="button">Max Blue Amulets</button><button class="preset-white" id="btnAmuletWhite" type="button">Max White Amulets</button></div><p class="amulet-note">Applies color-focused Supreme Star, Ant, Cog and Shell amulet presets. These are editor templates, not verified legal maximum rolls. Back up your save first.</p></div></details></div></div></div>
+<div class="status" id="statusBox"></div>
+<!-- CHEAT & PRESET MENU -->
+<!-- VISUAL 50-BEE HIVE -->
+<div class="card">
+<div class="card-header">
+<div>
+<span class="card-title">Visual Hive Editor</span>
+<p style="margin-top:3px;">Load a 1-click Meta Hive template, convert all 50 slots to one bee, or click any slot to edit.</p>
+</div>
+<button class="secondary" id="btnSyncFromJson">Refresh Hive from JSON</button>
+</div>
+<!-- ONE-CLICK META HIVE TEMPLATES -->
+<div class="bulk-bar">
+<span style="font-size:12.5px; font-weight:700; color:#fff;">Meta Hive Presets (Lv. 20 Gifted):</span>
+<button class="preset-red" id="btnPresetRed">Meta Red Hive (Scorch-Saw)</button>
+<button class="preset-blue" id="btnPresetBlue">Meta Blue Hive (Pop-Shower)</button>
+<button class="preset-white" id="btnPresetWhite">Meta White Hive (Gummy-Saw)</button>
+<button class="quick" id="btnPresetRainbow">1 of Every Bee (46 Bees + 4 Mythics)</button>
+</div>
+<!-- MASS HIVE CONTROLS -->
+<div class="bulk-bar">
+<span style="font-size:12.5px; font-weight:700; color:var(--accent);">Mass Slot Editor:</span>
+<select id="massBeeType"></select>
+<label class="checkbox-wrap" style="height:33px;">
+<input checked="" id="massBeeGifted" type="checkbox"/>
+<span style="font-size:12px;">Gifted ★</span>
+</label>
+<button id="btnSetAllBeeType">Set All 50 Slots to This Bee</button>
+<button class="quick" id="btnGiftAll">Gift All</button>
+<button class="quick" id="btnLvl20All">All Lv. 20</button>
+<button class="quick" id="btnLvl25All">All Lv. 25</button>
+<button class="danger" id="btnClearHive">Clear Hive</button>
+</div>
+<!-- Selected Bee Editor Bar -->
+<div class="inspector" id="slotInspector">
+<div class="field-group" style="max-width: 115px;">
+<span>Selected Slot</span>
+<input id="inspSlotLabel" readonly="" type="text"/>
+</div>
+<div class="field-group">
+<span>Bee Type</span>
+<select id="inspBeeType"></select>
+</div>
+<div class="field-group">
+<span>Cumulative Bond</span>
+<input id="inspBond" min="0" step="1" type="number"/>
+</div>
+<div class="field-group" style="max-width: 135px;">
+<span>Quick Set Level</span>
+<select id="inspLevelSelect"></select>
+</div>
+<div class="field-group" style="max-width: 110px;">
+<span>Gifted</span>
+<label class="checkbox-wrap">
+<input id="inspGifted" type="checkbox"/>
+<span style="color:#fff; font-size:13px;">Gifted ★</span>
+</label>
+</div>
+<button id="btnApplySlot">Apply to Slot</button>
+</div>
+<div class="hive-visibility-toolbar">
+<span class="hive-visibility-label">Hive slots </span>
+<button aria-controls="hiveContainer" aria-expanded="true" class="secondary" id="toggleHiveSlots" type="button">Hide Hive Slots</button>
+</div>
+<div class="hive-wrapper" id="hiveContainer"></div>
+</div>
+<!-- RAW JSON EDITOR: optional advanced panel -->
+</div>
+<script>
+const DICTIONARY = [
+['Bear','Θ'],['Amulet','ô'],['minutesOf','õ'],['hoursOf','÷'],
+['Nectar','∀'],['refreshing','↔'],['motivating','↓'],
+['satisfying','→'],['comforting','↑'],['invigorating','←'],
+['"pollen','ξ'],['"bond":','⁑'],['"gifted":','•'],
+['"type":','£'],['},{','Þ'],['":0,"','þ'],['":','ç'],
+[',"','ö'],['Puffshrooms','ÿ'],['Tokens','ø'],
+['ToTheWindShrine','‡'],['Field','€'],['null','±'],
+['true','ž'],['false','×'],[' ','π'],[',','ω'],
+['}','⩒'],[']','∩'],['"','∂'],['-','δ'],['.','Φ']
+];
+
+const CHARS = 'aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ';
+
+const REP_CHARS = [
+'','ะ','๐','๑','๒','๓','๔','๕','๖','๗','๘','๙',
+'ก','ง','ข','น','า','ว','อ','ล','ค','ย','ๆ','ม',
+'จ','ธ','ฐ','ฎ','ฮ','พ','ถ','เ','ใ','บ','ป','ศ',
+'ห','ฉ','โ','฿','ร'
+];
+
+const LEVEL_THRESHOLDS = [
+    { level: 1,  bond: 0 },
+    { level: 2,  bond: 10 },
+    { level: 3,  bond: 50 },
+    { level: 4,  bond: 250 },
+    { level: 5,  bond: 1000 },
+    { level: 6,  bond: 5000 },
+    { level: 7,  bond: 20000 },
+    { level: 8,  bond: 80000 },
+    { level: 9,  bond: 350000 },
+    { level: 10, bond: 800000 },
+    { level: 11, bond: 2000000 },
+    { level: 12, bond: 4000000 },
+    { level: 13, bond: 8000000 },
+    { level: 14, bond: 15000000 },
+    { level: 15, bond: 30000000 },
+    { level: 16, bond: 150000000 },
+    { level: 17, bond: 600000000 },
+    { level: 18, bond: 2500000000 },
+    { level: 19, bond: 10000000000 },
+    { level: 20, bond: 15000000000 },
+    { level: 21, bond: 475000000000 },
+    { level: 22, bond: 4500000000000 },
+    { level: 23, bond: 95000000000000 },
+    { level: 24, bond: 900000000000000 },
+    { level: 25, bond: 10000000000000000 }
+];
+
+const ALL_BEES = [
+    "empty", "basic", "bomber", "brave", "bumble", "cool", "hasty", "looker",
+    "rad", "rascal", "stubborn", "bubble", "bucko", "commander", "demo",
+    "exhausted", "fire", "frosty", "honey", "rage", "riley", "shocked",
+    "baby", "carpenter", "demon", "diamond", "lion", "music", "ninja", "shy",
+    "buoyant", "fuzzy", "precise", "spicy", "tadpole", "vector",
+    "bear", "cobalt", "crimson", "digital", "festive", "gummy", "photon",
+    "puppy", "tabby", "vicious", "windy"
+];
+
+// 50-BEE META HIVE TEMPLATES
+const META_HIVES = {
+    red: [
+        ...Array(11).fill("precise"),
+        ...Array(10).fill("spicy"),
+        ...Array(8).fill("vector"),
+        ...Array(3).fill("tadpole"),
+        ...Array(3).fill("music"),
+        ...Array(2).fill("carpenter"),
+        ...Array(2).fill("baby"),
+        "fuzzy", "brave", "riley", "rad", "shy",
+        "bear", "crimson", "digital", "festive", "photon", "tabby"
+    ],
+    blue: [
+        ...Array(16).fill("buoyant"),
+        ...Array(10).fill("tadpole"),
+        ...Array(4).fill("music"),
+        ...Array(2).fill("diamond"),
+        "ninja", "fuzzy", "basic", "bumble", "cool", "looker", "stubborn",
+        "bubble", "bucko", "commander", "frosty",
+        "bear", "cobalt", "digital", "festive", "gummy", "tabby", "windy"
+    ],
+    white: [
+        ...Array(15).fill("vector"),
+        ...Array(6).fill("precise"),
+        ...Array(4).fill("carpenter"),
+        ...Array(4).fill("music"),
+        ...Array(3).fill("buoyant"),
+        ...Array(2).fill("tadpole"),
+        ...Array(2).fill("baby"),
+        "fuzzy", "basic", "brave", "hasty", "looker", "stubborn", "commander", "lion",
+        "bear", "digital", "festive", "gummy", "photon", "tabby", "windy"
+    ]
+};
+
+const $ = id => document.getElementById(id);
+let lastSearchPos = 0;
+let selectedCoords = null;
+
+let statusDismissTimer = null;
+function showStatus(message, error = false) {
+    const box = $('statusBox');
+    clearTimeout(statusDismissTimer);
+    box.textContent = message;
+    box.className = error ? 'status err' : 'status ok';
+    statusDismissTimer = setTimeout(() => {
+        box.className = 'status';
+        box.textContent = '';
+        statusDismissTimer = null;
+    }, 3500);
+}
+
+function getLevelFromBond(bond) {
+    const b = Number(bond) || 0;
+    let lvl = 1;
+    for (const entry of LEVEL_THRESHOLDS) {
+        if (b >= entry.bond) {
+            lvl = entry.level;
+        } else {
+            break;
+        }
+    }
+    return lvl;
+}
+
+function formatNumber(num) {
+    const n = Number(num) || 0;
+    if (n >= 1e15) return (n / 1e15).toFixed(2) + 'Qd';
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
+    if (n >= 1e9)  return (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6)  return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3)  return (n / 1e3).toFixed(1) + 'K';
+    return n.toString();
+}
+
+function populateBeeSelect(selectEl, includeEmpty = true) {
+    ALL_BEES.forEach(bee => {
+        if (!includeEmpty && bee === 'empty') return;
+        const opt = document.createElement('option');
+        opt.value = bee;
+        opt.textContent = bee === 'empty' ? '(Empty Slot)' : bee.charAt(0).toUpperCase() + bee.slice(1) + ' Bee';
+        selectEl.appendChild(opt);
+    });
+}
+
+function initDropdowns() {
+    populateBeeSelect($('inspBeeType'), true);
+    populateBeeSelect($('massBeeType'), false);
+    $('massBeeType').value = 'spicy';
+
+    const lvlSelect = $('inspLevelSelect');
+    const customOpt = document.createElement('option');
+    customOpt.value = '';
+    customOpt.textContent = '-- Pick Level --';
+    lvlSelect.appendChild(customOpt);
+
+    LEVEL_THRESHOLDS.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.bond;
+        opt.textContent = `Level ${item.level}`;
+        lvlSelect.appendChild(opt);
+    });
+
+    lvlSelect.addEventListener('change', () => {
+        if (lvlSelect.value !== '') {
+            $('inspBond').value = lvlSelect.value;
+        }
+    });
+}
+
+function getParsedJson() {
+    const raw = $('jsonEditor').value.trim();
+    if (!raw) throw new Error('JSON editor is empty. Decode or paste a save first.');
+    return JSON.parse(raw);
+}
+
+function saveParsedJson(obj) {
+    $('jsonEditor').value = JSON.stringify(obj, null, 2);
+}
+
+function ensureHiveArray(data) {
+    if (!Array.isArray(data.hive)) data.hive = [];
+    for (let r = 0; r < 10; r++) {
+        if (!Array.isArray(data.hive[r])) data.hive[r] = [null, null, null, null, null];
+        for (let c = 0; c < 5; c++) {
+            if (data.hive[r][c] === undefined) data.hive[r][c] = null;
+        }
+    }
+}
+
+// RENDER 50-BEE HIVE
+function renderHive(saveObj) {
+    const container = $('hiveContainer');
+    container.innerHTML = '';
+
+    if (!saveObj || !Array.isArray(saveObj.hive)) {
+        container.innerHTML = '<p style="text-align:center; padding:12px;">Decode a save file to display your 50-bee hive.</p>';
+        return;
+    }
+
+    for (let r = saveObj.hive.length - 1; r >= 0; r--) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'hive-row';
+
+        const cols = saveObj.hive[r] || [];
+        for (let c = 0; c < 5; c++) {
+            const bee = cols[c];
+            const slotNum = r * 5 + c + 1;
+            const slotDiv = document.createElement('div');
+
+            const isSelected = selectedCoords && selectedCoords.r === r && selectedCoords.c === c;
+
+            if (!bee || !bee.type) {
+                slotDiv.className = `bee-slot empty ${isSelected ? 'selected' : ''}`;
+                slotDiv.innerHTML = `
+                    <div class="bee-top"><span>#${slotNum}</span><span>Empty</span></div>
+                    <div class="bee-name">Empty Slot</div>
+                    <div class="bee-bond">Bond: 0</div>
+                `;
+            } else {
+                const lvl = getLevelFromBond(bee.bond);
+                slotDiv.className = `bee-slot ${bee.gifted ? 'gifted' : ''} ${isSelected ? 'selected' : ''}`;
+                slotDiv.innerHTML = `
+                    <div class="bee-top">
+                        <span>#${slotNum} ${bee.gifted ? '★' : ''}</span>
+                        <span class="bee-level">Lv.${lvl}</span>
+                    </div>
+                    <div class="bee-name">${bee.type} Bee</div>
+                    <div class="bee-bond">Bond: ${formatNumber(bee.bond)}</div>
+                `;
+            }
+
+            slotDiv.addEventListener('click', () => openSlotInspector(r, c, bee, slotNum));
+            rowDiv.appendChild(slotDiv);
+        }
+
+        container.appendChild(rowDiv);
+    }
+}
+
+function openSlotInspector(r, c, bee, slotNum) {
+    selectedCoords = { r, c };
+    const inspector = $('slotInspector');
+    inspector.classList.add('active');
+
+    $('inspSlotLabel').value = `#${slotNum} (R${r + 1}, C${c + 1})`;
+    $('inspLevelSelect').value = '';
+
+    if (!bee || !bee.type) {
+        $('inspBeeType').value = 'empty';
+        $('inspBond').value = 0;
+        $('inspGifted').checked = false;
+    } else {
+        if (!ALL_BEES.includes(bee.type)) {
+            const opt = document.createElement('option');
+            opt.value = bee.type;
+            opt.textContent = bee.type;
+            $('inspBeeType').appendChild(opt);
+        }
+        $('inspBeeType').value = bee.type;
+        $('inspBond').value = bee.bond || 0;
+        $('inspGifted').checked = Boolean(bee.gifted);
+    }
+
+    try {
+        renderHive(getParsedJson());
+    } catch (_) {}
+}
+
+$('btnApplySlot').addEventListener('click', () => {
+    if (!selectedCoords) return;
+    try {
+        const data = getParsedJson();
+        ensureHiveArray(data);
+        const { r, c } = selectedCoords;
+        const chosenType = $('inspBeeType').value;
+
+        if (chosenType === 'empty') {
+            data.hive[r][c] = null;
+        } else {
+            data.hive[r][c] = {
+                type: chosenType,
+                gifted: $('inspGifted').checked,
+                bond: Math.max(0, Number($('inspBond').value) || 0)
+            };
+        }
+
+        saveParsedJson(data);
+        renderHive(data);
+        showStatus(`Updated Hive Slot #${r * 5 + c + 1}!`);
+    } catch (e) {
+        showStatus('Failed to update slot: ' + e.message, true);
+    }
+});
+
+// HELPER FOR QUICK CHEATS
+function modifySave(mutator, successMsg) {
+    try {
+        const data = getParsedJson();
+        mutator(data);
+        saveParsedJson(data);
+        renderHive(data);
+        showStatus(successMsg);
+    } catch (e) {
+        showStatus(e.message, true);
+    }
+}
+
+function applyGearLoadout(tool, mask, label) {
+    modifySave(data => {
+        if (!data.currentGear) data.currentGear = {};
+        data.currentGear.tool = tool;
+        data.currentGear.mask = mask;
+        data.currentGear.boots = "gummyBoots";
+        data.currentGear.belt = "petalBelt";
+        data.currentGear.backpack = "coconutCanister";
+        data.currentGear.leftGuard = "crimsonGuard";
+        data.currentGear.rightGuard = "cobaltGuard";
+        data.currentGear.glider = "glider";
+        data.currentGear.sprinkler = "superSaturator";
+
+        if (!data.owned) data.owned = {};
+        const gearKeys = [
+            "darkScythe", "tidePopper", "gummyBaller", "petalWand", "gummyBoots",
+            "petalBelt", "coconutCanister", "demonMask", "diamondMask", "gummyMask",
+            "crimsonGuard", "cobaltGuard", "glider", "superSaturator", "hiveSlot"
+        ];
+        gearKeys.forEach(k => data.owned[k] = true);
+    }, label);
+}
+
+// MATCHING ENDGAME GEAR LOADOUTS
+$('btnGearRed').addEventListener('click', () => {
+    applyGearLoadout(
+        "darkScythe",
+        "demonMask",
+        "Equipped Red Endgame Loadout (Dark Scythe, Demon Mask, Gummy Boots, Coconut Canister, Petal Belt, Crimson/Cobalt Guards, Super Saturator)!"
+    );
+});
+
+$('btnGearBlue').addEventListener('click', () => {
+    applyGearLoadout(
+        "tidePopper",
+        "diamondMask",
+        "Equipped Blue Endgame Loadout (Tide Popper, Diamond Mask, Gummy Boots, Coconut Canister, Petal Belt, Crimson/Cobalt Guards, Super Saturator)!"
+    );
+});
+
+$('btnGearWhite').addEventListener('click', () => {
+    applyGearLoadout(
+        "gummyBaller",
+        "gummyMask",
+        "Equipped White Endgame Loadout (Gummyballer, Gummy Mask, Gummy Boots, Coconut Canister, Petal Belt, Crimson/Cobalt Guards, Super Saturator)!"
+    );
+});
+
+function applyBeeListToHive(beeList, label) {
+    modifySave(data => {
+        ensureHiveArray(data);
+        let idx = 0;
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 5; c++) {
+                const bType = beeList[idx] || "precise";
+                data.hive[r][c] = {
+                    type: bType,
+                    gifted: true,
+                    bond: 15000000000
+                };
+                idx++;
+            }
+        }
+        selectedCoords = null;
+        $('slotInspector').classList.remove('active');
+    }, label);
+}
+
+// META HIVE PRESET BUTTONS
+$('btnPresetRed').addEventListener('click', () => {
+    applyBeeListToHive(META_HIVES.red, 'Loaded 50-Bee Gifted Lv. 20 Meta Red Hive!');
+});
+
+$('btnPresetBlue').addEventListener('click', () => {
+    applyBeeListToHive(META_HIVES.blue, 'Loaded 50-Bee Gifted Lv. 20 Meta Blue Hive!');
+});
+
+$('btnPresetWhite').addEventListener('click', () => {
+    applyBeeListToHive(META_HIVES.white, 'Loaded 50-Bee Gifted Lv. 20 Meta White Goo Hive!');
+});
+
+$('btnPresetRainbow').addEventListener('click', () => {
+    const valid = ALL_BEES.filter(b => b !== 'empty');
+    const rainbowList = [...valid, "precise", "buoyant", "vector", "spicy"];
+    applyBeeListToHive(rainbowList, 'Loaded all 46 Gifted Bee species + 4 extra Mythics (Lv. 20)!');
+});
+
+// MASS HIVE CONTROLS
+$('btnSetAllBeeType').addEventListener('click', () => {
+    const chosenBee = $('massBeeType').value;
+    const isGifted = $('massBeeGifted').checked;
+
+    modifySave(data => {
+        ensureHiveArray(data);
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 5; c++) {
+                const existingBond = (data.hive[r][c] && data.hive[r][c].bond) ? data.hive[r][c].bond : 15000000000;
+                data.hive[r][c] = {
+                    type: chosenBee,
+                    gifted: isGifted,
+                    bond: existingBond
+                };
+            }
+        }
+    }, `Converted all 50 hive slots to ${isGifted ? 'Gifted ' : ''}${chosenBee.charAt(0).toUpperCase() + chosenBee.slice(1)} Bee!`);
+});
+
+$('btnGiftAll').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.hive)) throw new Error('No hive data found in JSON.');
+        data.hive.forEach(row => {
+            row.forEach(bee => {
+                if (bee && bee.type) bee.gifted = true;
+            });
+        });
+    }, 'All hive bees are now Gifted!');
+});
+
+$('btnLvl20All').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.hive)) throw new Error('No hive data found in JSON.');
+        data.hive.forEach(row => {
+            row.forEach(bee => {
+                if (bee && bee.type) bee.bond = 15000000000;
+            });
+        });
+    }, 'All hive bees leveled to Lv. 20 (15B Bond)!');
+});
+
+$('btnLvl25All').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.hive)) throw new Error('No hive data found in JSON.');
+        data.hive.forEach(row => {
+            row.forEach(bee => {
+                if (bee && bee.type) bee.bond = 10000000000000000;
+            });
+        });
+    }, 'All hive bees leveled to Lv. 25 (10Qd Bond)!');
+});
+
+$('btnClearHive').addEventListener('click', () => {
+    modifySave(data => {
+        ensureHiveArray(data);
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 5; c++) {
+                data.hive[r][c] = null;
+            }
+        }
+        selectedCoords = null;
+        $('slotInspector').classList.remove('active');
+    }, 'Cleared all 50 slots in your hive.');
+});
+
+// CURRENCY & ITEMS CHEATS
+$('btnMaxCurrency').addEventListener('click', () => {
+    modifySave(data => {
+        data.honey = 999999999999999999;
+        if (!data.items) data.items = {};
+        data.items.ticket = 999999;
+    }, 'Set Honey to ~1 Quintillion and Tickets to 999,999!');
+});
+
+$('btnMaxItems').addEventListener('click', () => {
+    modifySave(data => {
+        if (!data.items) throw new Error('No items object found in JSON.');
+        for (const key of Object.keys(data.items)) {
+            if (Array.isArray(data.items[key])) {
+                data.items[key][0] = 999999;
+            } else if (typeof data.items[key] === 'number') {
+                data.items[key] = 999999;
+            }
+        }
+    }, 'Set all existing inventory items to 999,999!');
+});
+
+$('btnUnlockAllItems').addEventListener('click', () => {
+    modifySave(data => {
+        if (!data.items) data.items = {};
+        const simpleItems = [
+            "ticket", "antPass", "roboPass", "magicBean", "festiveBean",
+            "redDrive", "blueDrive", "whiteDrive", "glitchedDrive",
+            "fieldDice", "loadedDice", "softWax", "hardWax", "swirledWax", "causticWax",
+            "turpentine", "coconut", "glue", "oil", "enzymes", "redExtract", "blueExtract",
+            "tropicalDrink", "purplePotion", "superSmoothie", "bitterberry", "neonberry",
+            "moonCharm", "treat", "starTreat", "atomicTreat", "blueberry", "strawberry",
+            "pineapple", "sunflowerSeed", "basicEgg", "silverEgg", "goldEgg", "diamondEgg",
+            "mythicEgg", "giftedSilverEgg", "giftedGoldEgg", "giftedDiamondEgg", "giftedMythicEgg",
+            "starEgg", "royalJelly", "starJelly", "gingerbreadBear", "whiteBalloon",
+            "pinkBalloon", "blackBalloon", "present", "boxOFrogs", "nightBell",
+            "crimsonBeeEgg", "cobaltBeeEgg", "photonBeeEgg", "tabbyBeeEgg",
+            "viciousBeeEgg", "puppyBeeEgg", "festiveBeeEgg", "digitalBeeEgg", "windyBeeEgg", "bearBeeEgg"
+        ];
+        const timedItems = ["smoothDice", "microConverter", "honeysuckle", "whirligig", "gumdrops", "stinger", "glitter", "snowflake"];
+
+        simpleItems.forEach(item => {
+            if (Array.isArray(data.items[item])) {
+                data.items[item][0] = 999999;
+            } else {
+                data.items[item] = 999999;
+            }
+        });
+
+        timedItems.forEach(item => {
+            if (Array.isArray(data.items[item])) {
+                data.items[item][0] = 999999;
+            } else {
+                data.items[item] = [999999, 0];
+            }
+        });
+    }, 'Added 999,999x of every egg, treat, wax, extract, drive, and material!');
+});
+
+$('btnMaxDrives').addEventListener('click', () => {
+    modifySave(data => {
+        if (!data.extraInfo) data.extraInfo = {};
+        data.extraInfo.drives = { red: 999, blue: 999, white: 999, glitched: 999 };
+        if (!data.items) data.items = {};
+        data.items.redDrive = 999;
+        data.items.blueDrive = 999;
+        data.items.whiteDrive = 999;
+        data.items.glitchedDrive = 999;
+    }, 'Maxed out Digital Bee Robo Drives (999 Red, Blue, White, Glitched)!');
+});
+
+// SSA & PROGRESSION CHEATS
+$('btnApplyCustomSSA').addEventListener('click', () => {
+    const p1 = $('ssaPassive1').value;
+    const p2 = $('ssaPassive2').value;
+    modifySave(data => {
+        if (!data.currentGear) data.currentGear = {};
+        const passiveStr = p1 === p2 ? `P ${p1}` : `P ${p1},P ${p2}`;
+        data.currentGear.supremeStarAmulet = `*2.5 capacityMultiplier,+0.5 instantRedConversion,+0.5 instantBlueConversion,+0.5 instantWhiteConversion,*1.70 whitePollen,*1.70 bluePollen,*1.70 redPollen,*1.60 pollenFromBees,${passiveStr}`;
+        data.currentGear.goldAntAmulet = "*1.5 capacityMultiplier,*10000 convertRate,*1.25 pollenFromTools,*1.50 redPollen,*1.50 bluePollen,*1.25 pollenFromBees";
+        data.currentGear.goldCogAmulet = "*1.50 capacityMultiplier,*1.15 beeAttack,*1.30 whitePollen,*1.30 redPollen,*1.30 bluePollen,+0.10 instantRedConversion,*1.15 markDuration";
+        data.currentGear.bronzeShellAmulet = "*1.25 goo,*1.25 honeyFromTokens,*1.25 pollenFromTools";
+    }, `Equipped God-Roll SSA (${p1} + ${p2}) and maxed Ant/Cog/Shell Amulets!`);
+});
+
+$('btnUnlockAllBees').addEventListener('click', () => {
+    modifySave(data => {
+        const allValidBees = ALL_BEES.filter(b => b !== 'empty');
+        data.discoveredBees = [...allValidBees];
+        data.discoveredGifteds = [...allValidBees];
+        if (!data.stats) data.stats = {};
+        data.stats.beeTypes = allValidBees.length;
+    }, 'Unlocked all 46 bees and all 46 gifted bees in your Bee Index!');
+});
+
+$('btnCompleteQuests').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.quests)) throw new Error('No quests found in save.');
+        data.quests.forEach(q => {
+            q.completed = true;
+            if (Array.isArray(q.req)) {
+                q.req.forEach(r => {
+                    if (typeof r[1] === 'number') r[2] = r[1];
+                    r[3] = true;
+                });
+            }
+        });
+    }, 'Marked all active quests and requirements as completed!');
+});
+
+// BUFFS, TIMERS & BOSSES CHEATS
+$('btnMaxPermanentBuffs').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.effects)) data.effects = [];
+        const setPermEffect = (type, amount) => {
+            const found = data.effects.find(e => e.type === type);
+            if (found) {
+                found.amount = amount;
+                found.cooldown = null;
+            } else {
+                data.effects.push({ cooldown: null, type, amount });
+            }
+        };
+        setPermEffect('tabbyLove', 1000);
+        setPermEffect('polarPower', 1000);
+        setPermEffect('scienceEnhancement', 31);
+    }, 'Maxed Tabby Love (1000), Polar Power (1000), and Science Enhancement (31)!');
+});
+
+$('btnGodBuffs').addEventListener('click', () => {
+    modifySave(data => {
+        if (!Array.isArray(data.effects)) data.effects = [];
+        const buffs = [
+            { type: "balloonBlessing", amount: 100, cooldown: 3600 },
+            { type: "redBoost", amount: 10, cooldown: 3600 },
+            { type: "blueBoost", amount: 10, cooldown: 3600 },
+            { type: "whiteBoost", amount: 10, cooldown: 3600 },
+            { type: "focus", amount: 10, cooldown: 3600 },
+            { type: "haste", amount: 10, cooldown: 3600 },
+            { type: "bombCombo", amount: 10, cooldown: 3600 },
+            { type: "melody", amount: 1, cooldown: 3600 },
+            { type: "precision", amount: 10, cooldown: 3600 },
+            { type: "flameHeat", amount: 1, cooldown: 3600 },
+            { type: "stingerBuff", amount: 1, cooldown: 3600 },
+            { type: "inspire", amount: 5, cooldown: 3600 }
+        ];
+        buffs.forEach(b => {
+            const existing = data.effects.find(e => e.type === b.type);
+            if (existing) {
+                existing.amount = b.amount;
+                existing.cooldown = b.cooldown;
+            } else {
+                data.effects.push({ ...b });
+            }
+        });
+    }, 'Applied 10x Boosts, Focus, Haste, Precision, Melody, Stinger, and 100x Balloon Blessing for 1 hour!');
+});
+
+$('btnResetCooldowns').addEventListener('click', () => {
+    modifySave(data => {
+        if (data.extraInfo) {
+            for (const key of Object.keys(data.extraInfo)) {
+                if (
+                    key.startsWith('mob_') ||
+                    key.endsWith('Dispenser') ||
+                    key.endsWith('Booster') ||
+                    key.startsWith('beesmasMachineCooldown_') ||
+                    key === 'freeRoboPass' ||
+                    key === 'freeStickbugPass' ||
+                    key === 'windShrineDonate'
+                ) {
+                    if (!key.endsWith('_health')) {
+                        data.extraInfo[key] = 0;
+                    }
+                }
+            }
+        }
+        if (data.passives) {
+            for (const p of Object.keys(data.passives)) {
+                if (data.passives[p] && typeof data.passives[p] === 'object') {
+                    data.passives[p].currentCooldown = 0;
+                }
+            }
+        }
+    }, 'Reset all mob respawn timers, dispensers, field boosters, wind shrine, and passive cooldowns!');
+});
+
+$('btnUnlockBeesmas').addEventListener('click', () => {
+    modifySave(data => {
+        if (!data.extraInfo) data.extraInfo = {};
+        data.extraInfo.unlockedOrnaments = Array(15).fill(1);
+        data.extraInfo.openedGifts = Array(16).fill(1);
+        data.extraInfo.beesmasMachines = {
+            blackBear: true,
+            brownBear: true,
+            motherBear: true,
+            pandaBear: true,
+            scienceBear: true,
+            polarBear: true,
+            dapperBear: true,
+            spiritBear: true,
+            gummyBear: true,
+            honeyBee: true,
+            bubbleHbeeMan: true,
+            stickbug: true,
+            buckoBee: true,
+            rileyBee: true,
+            onett: true
+        };
+    }, 'Unlocked all Beesmas ornaments, gift boxes, and Beesmas machines!');
+});
+
+$('btnSyncFromJson').addEventListener('click', () => {
+    try {
+        const data = getParsedJson();
+        renderHive(data);
+        showStatus('Hive visual synced with JSON editor!');
+    } catch (e) {
+        showStatus('Invalid JSON: ' + e.message, true);
+    }
+});
+
+// CIPHER FUNCTIONS
+function decodeSave(raw) {
+    let arr = Array.from(raw.trim());
+    let expanded = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        let curr = arr[i];
+        expanded.push(curr);
+
+        if (i + 1 < arr.length) {
+            let repCount = REP_CHARS.indexOf(arr[i + 1]);
+            if (repCount > 0) {
+                for (let r = 0; r < repCount; r++) {
+                    expanded.push(curr);
+                }
+                i++;
+            }
+        }
+    }
+
+    let len = CHARS.length;
+    let unshifted = expanded.map(ch => {
+        let id = CHARS.indexOf(ch);
+        return id > -1 ? CHARS[(id - 18 + len) % len] : ch;
+    });
+
+    let unswapped = [];
+    for (let i = 0; i < unshifted.length; i += 2) {
+        if (i + 1 < unshifted.length) {
+            unswapped.push(unshifted[i + 1], unshifted[i]);
+        } else {
+            unswapped.push(unshifted[i]);
+        }
+    }
+
+    let str = unswapped.reverse().join('');
+
+    for (let i = DICTIONARY.length - 1; i >= 0; i--) {
+        str = str.split(DICTIONARY[i][1]).join(DICTIONARY[i][0]);
+    }
+
+    if (str.length > 0 && !str.startsWith('{')) {
+        str = '{' + str;
+    }
+
+    return str;
+}
+
+function encodeSave(jsonStr) {
+    const parsed = JSON.parse(jsonStr);
+    let str = JSON.stringify(parsed);
+
+    for (const [plain, sym] of DICTIONARY) {
+        str = str.split(plain).join(sym);
+    }
+
+    let arr = Array.from(str);
+    if (arr.length % 2 !== 0) {
+        if (arr[arr.length - 1] === '⩒') {
+            arr.splice(arr.length - 1, 0, 'π');
+        } else {
+            arr.push('π');
+        }
+    }
+
+    arr.reverse();
+
+    let swapped = [];
+    for (let i = 0; i < arr.length; i += 2) {
+        swapped.push(arr[i + 1], arr[i]);
+    }
+
+    let len = CHARS.length;
+    let shifted = swapped.map(ch => {
+        let id = CHARS.indexOf(ch);
+        return id > -1 ? CHARS[(id + 18) % len] : ch;
+    });
+
+    let compressed = '';
+    let maxRep = REP_CHARS.length - 1;
+
+    for (let i = 0; i < shifted.length; i++) {
+        let rep = 0;
+        for (let j = i + 1; j < shifted.length && rep < maxRep; j++) {
+            if (shifted[j] === shifted[i]) {
+                rep++;
+            } else {
+                break;
+            }
+        }
+        compressed += shifted[i] + REP_CHARS[rep];
+        i += rep;
+    }
+
+    return compressed;
+}
+
+// CORE BUTTON EVENTS
+$('btnDecode').addEventListener('click', () => {
+    const raw = $('encodedInput').value;
+    if (!raw.trim()) {
+        showStatus('Please paste your save string first.', true);
+        return;
+    }
+
+    try {
+        const decoded = decodeSave(raw);
+        const parsed = JSON.parse(decoded);
+
+        saveParsedJson(parsed);
+        selectedCoords = null;
+        $('slotInspector').classList.remove('active');
+        renderHive(parsed);
+
+        $('encodedOutput').value = '';
+        lastSearchPos = 0;
+        showStatus('Save decoded and loaded into the 50-bee visual hive!');
+    } catch (e) {
+        $('jsonEditor').value = '';
+        showStatus('Decode failed: ' + e.message, true);
+    }
+});
+
+$('btnEncode').addEventListener('click', () => {
+    const jsonText = $('jsonEditor').value;
+    if (!jsonText.trim()) {
+        showStatus('The JSON editor is empty.', true);
+        return;
+    }
+
+    try {
+        const encoded = encodeSave(jsonText);
+        $('encodedOutput').value = encoded;
+        showStatus('Save successfully validated and re-encoded!');
+    } catch (e) {
+        showStatus('Invalid JSON: ' + e.message, true);
+    }
+});
+
+$('btnFormat').addEventListener('click', () => {
+    try {
+        const parsed = getParsedJson();
+        saveParsedJson(parsed);
+        renderHive(parsed);
+        showStatus('JSON formatted and hive synced.');
+    } catch (e) {
+        showStatus('Cannot format: ' + e.message, true);
+    }
+});
+
+function runSearch() {
+    const editor = $('jsonEditor');
+    const query = $('searchInput').value.toLowerCase();
+
+    if (!query) {
+        showStatus('Enter something to search for.', true);
+        return;
+    }
+
+    const content = editor.value.toLowerCase();
+    let idx = content.indexOf(query, lastSearchPos);
+
+    if (idx === -1 && lastSearchPos > 0) {
+        idx = content.indexOf(query, 0);
+    }
+
+    if (idx !== -1) {
+        editor.focus();
+        editor.setSelectionRange(idx, idx + query.length);
+        editor.scrollTop =
+            (editor.value.substring(0, idx).split('\n').length /
+            editor.value.split('\n').length) *
+            editor.scrollHeight - 80;
+
+        lastSearchPos = idx + query.length;
+        showStatus('Found: ' + query);
+    } else {
+        lastSearchPos = 0;
+        showStatus('"' + query + '" not found.', true);
+    }
+}
+
+$('btnFind').addEventListener('click', runSearch);
+$('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runSearch();
+});
+$('searchInput').addEventListener('input', () => {
+    lastSearchPos = 0;
+});
+
+$('btnCopy').addEventListener('click', async () => {
+    const output = $('encodedOutput').value;
+    if (!output) {
+        showStatus('Nothing to copy!', true);
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(output);
+        showStatus('Copied save string to clipboard!');
+    } catch (e) {
+        $('encodedOutput').focus();
+        $('encodedOutput').select();
+        const copied = document.execCommand('copy');
+        if (copied) {
+            showStatus('Copied save string!');
+        } else {
+            showStatus('Copy failed. Please copy manually.', true);
+        }
+    }
+});
+
+$('btnClear').addEventListener('click', () => {
+    $('encodedInput').value = '';
+    $('jsonEditor').value = '';
+    $('encodedOutput').value = '';
+    $('searchInput').value = '';
+    clearTimeout(statusDismissTimer);
+    statusDismissTimer = null;
+    $('statusBox').className = 'status';
+    $('statusBox').textContent = '';
+    $('slotInspector').classList.remove('active');
+    selectedCoords = null;
+    lastSearchPos = 0;
+    renderHive(null);
+});
+
+initDropdowns();
+renderHive(null);
+</script>
+<script>
+// Presentation-only control. No changes to the save editor logic.
+(() => {
+    const toggle = document.getElementById('toggleHiveSlots');
+    const hive = document.getElementById('hiveContainer');
+    if (!toggle || !hive) return;
+    toggle.addEventListener('click', () => {
+        const hidden = !hive.hidden;
+        hive.hidden = hidden;
+        toggle.textContent = hidden ? 'Show Hive Slots' : 'Hide Hive Slots';
+        toggle.setAttribute('aria-expanded', String(!hidden));
+    });
+})();
+</script>
+<script>
+// Optional advanced JSON controls; original save editor logic is untouched.
+(() => {
+  const button = document.getElementById('toggleJsonEditor');
+  const card = document.getElementById('advancedJsonCard');
+  if (!button || !card) return;
+  button.addEventListener('click', () => {
+    card.hidden = !card.hidden;
+    button.textContent = card.hidden ? 'Show Advanced Editor' : 'Hide Advanced Editor';
+    button.setAttribute('aria-expanded', String(!card.hidden));
+  });
+})();
+</script>
+<script>
+// Hive-color optimized amulets, highest named tiers.
+(() => {
+  const builds = {
+    Red: {color:'red', passives:['scorchingStarPassive','starSawPassive'], ssa:'+0.07 criticalChance,+0.12 instantConversion,*1.70 pollenFromBees', cog:'*1.30 flamePollen,+0.10 instantRedConversion'},
+    Blue: {color:'blue', passives:['popStarPassive','starShowerPassive'], ssa:'*1.25 convertRate,+0.07 beeAbilityRate,+0.07 criticalChance', cog:'*1.30 bubblePollen,+0.10 instantBlueConversion'},
+    White: {color:'white', passives:['gummyStarPassive','starSawPassive'], ssa:'*1.70 pollenFromBees,+0.07 criticalChance,+0.07 beeAbilityRate', cog:'*1.30 pollenFromBees,+0.10 instantWhiteConversion'}
+  };
+  for (const [color, build] of Object.entries(builds)) {
+    document.getElementById('btnAmulet' + color).addEventListener('click', () => {
+      modifySave(data => {
+        if (!data.currentGear || typeof data.currentGear !== 'object' || Array.isArray(data.currentGear)) data.currentGear = {};
+        const gear = data.currentGear;
+        const cap = build.color[0].toUpperCase() + build.color.slice(1);
+        const pollen = `${build.color}Pollen`;
+        // Remove obsolete lower-tier entries, leaving unrelated gear untouched.
+        for (const family of ['Ant','Cog','Shell','Star']) {
+          for (const tier of ['bronze','silver','gold','diamond','supreme']) {
+            const key = tier + family + 'Amulet';
+            if (family !== 'Star' || tier !== 'supreme') delete gear[key];
+          }
+        }
+        gear.supremeStarAmulet = `*2.5 capacityMultiplier,*1.70 ${pollen},*1.20 pollen,${build.ssa},P ${build.passives[0]},P ${build.passives[1]}`;
+        gear.supremeAntAmulet = `*2.0 convertRate,+0.05 criticalChance,*1.50 criticalPower,*1.50 ${pollen},*1.15 beeAttack,*1.10 playerMovespeed`;
+        gear.supremeCogAmulet = `*1.50 capacityMultiplier,*1.15 beeAttack,*1.30 ${pollen},${build.cog},*1.15 markDuration`;
+        gear.supremeShellAmulet = `*1.50 goo,*1.50 honeyFromTokens,*1.50 pollenFromTools,*1.30 ${pollen}`;
+      }, `Applied ${color} hive Supreme-tier amulet presets!`);
+    });
+  }
+})();
+</script></body>
+</html>
